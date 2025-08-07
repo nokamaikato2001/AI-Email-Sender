@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AI Email Sender</title>
+</head>
+<body>
+  <h1>AI-Generated Email Sender</h1>
+  <label>Recipients (comma-separated):</label><br>
+  <input type="text" id="recipients" /><br><br>
+
+  <label>Email Subject:</label><br>
+  <input type="text" id="subject" /><br><br>
+
+  <label>Email Prompt:</label><br>
+  <textarea id="prompt" rows="4" cols="50"></textarea><br><br>
+  <button onclick="generateEmail()">Generate Email</button><br><br>
+
+  <label>Generated Email (Editable):</label><br>
+  <textarea id="emailBody" rows="10" cols="70"></textarea><br><br>
+  <button onclick="sendEmail()">Send Email</button>
+
+  <script>
+    async function generateEmail() {
+      const prompt = document.getElementById('prompt').value;
+      const response = await fetch('http://localhost:5000/generate-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt })
+      });
+      const data = await response.json();
+      document.getElementById('emailBody').value = data.email;
+    }
+
+    async function sendEmail() {
+      const recipients = document.getElementById('recipients').value;
+      const subject = document.getElementById('subject').value;
+      const emailBody = document.getElementById('emailBody').value;
+
+      const response = await fetch('http://localhost:5000/send-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ recipients, subject, emailBody })
+      });
+      const data = await response.json();
+      alert(data.message);
+    }
+  </script>
+</body>
+</html>
